@@ -296,6 +296,71 @@ def logout():
 
     return redirect(url_for("login"))
 
+# Create Manager Account
+@app.route("/admin/create-manager", methods=["GET", "POST"])
+@login_required
+def create_manager():
+
+    if current_user.role != "admin":
+        return "Access Denied", 403
+
+    if request.method == "POST":
+
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+
+        if not all([name, email, phone, password]):
+            flash("All fields are required.", "error")
+            return redirect(url_for("create_manager"))
+
+        if "@" not in email or len(email) > 150:
+            flash("Enter a valid email address.", "error")
+            return redirect(url_for("create_manager"))
+
+        if not phone.isdigit() or len(phone) != 10:
+            flash("Enter a valid 10-digit phone number.", "error")
+            return redirect(url_for("create_manager"))
+
+        if len(password) < 8:
+            flash(
+                "Password must contain at least 8 characters.",
+                "error"
+            )
+            return redirect(url_for("create_manager"))
+
+        existing_user = db.session.scalar(
+            select(User).where(User.email == email)
+        )
+
+        if existing_user:
+            flash("Email already registered.", "error")
+            return redirect(url_for("create_manager"))
+
+        manager = User(
+            name=name,
+            email=email,
+            phone=phone,
+            password_hash=generate_password_hash(password),
+            role="manager",
+            status="active"
+        )
+
+        try:
+            db.session.add(manager)
+            db.session.commit()
+
+        except IntegrityError:
+            db.session.rollback()
+            flash("Email already registered.", "error")
+            return redirect(url_for("create_manager"))
+
+        flash("Manager account created successfully!", "success")
+
+        return redirect(url_for("manage_users"))
+
+    return render_template("create_manager.html")
 
 # Create database tables
 with app.app_context():
