@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from config import Config
-from models import db, User, PGProperty
+from models import db, User, PGProperty, Room
 
 
 # Create Flask application

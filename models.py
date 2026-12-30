@@ -84,3 +84,47 @@ class PGProperty(db.Model):
         "User",
         backref="pg_properties"
     )
+class Room(db.Model):
+    __tablename__ = "rooms"
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "pg_id",
+            "room_number",
+            name="uq_pg_room_number"
+        ),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    pg_id = db.Column(
+        db.Integer,
+        db.ForeignKey("pg_properties.id"),
+        nullable=False
+    )
+
+    room_number = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    capacity = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    rent = db.Column(
+        db.Numeric(10, 2),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="active"
+    )
+
+    pg = db.relationship(
+        "PGProperty",
+        backref="rooms"
+    )
