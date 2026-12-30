@@ -222,6 +222,53 @@ def admin_dashboard():
         "admin_dashboard.html",
         user=current_user
     )
+# View all users
+@app.route("/admin/users")
+@login_required
+def manage_users():
+
+    if current_user.role != "admin":
+        return "Access Denied", 403
+
+    users = db.session.scalars(
+        select(User).order_by(User.id)
+    ).all()
+
+    return render_template(
+        "manage_users.html",
+        users=users
+    )
+
+
+# Activate or deactivate a user
+@app.route("/admin/users/<int:user_id>/toggle", methods=["POST"])
+@login_required
+def toggle_user_status(user_id):
+
+    if current_user.role != "admin":
+        return "Access Denied", 403
+
+    user = db.session.get(User, user_id)
+
+    if user is None:
+        return "User Not Found", 404
+
+    # Protect admin accounts
+    if user.role == "admin":
+        flash("Admin accounts cannot be modified here.", "error")
+        return redirect(url_for("manage_users"))
+
+    if user.status == "active":
+        user.status = "inactive"
+    else:
+        user.status = "active"
+
+    db.session.commit()
+
+    flash("User status updated successfully.", "success")
+
+    return redirect(url_for("manage_users"))
+
 
 
 # Manager dashboard
