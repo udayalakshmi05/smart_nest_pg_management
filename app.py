@@ -7,7 +7,21 @@ from flask import (
     flash
 )
 
-from werkzeug.security import generate_password_hash
+from flask_login import (
+    LoginManager,
+    login_user,
+    login_required,
+    logout_user,
+    current_user
+)
+
+from flask_wtf.csrf import CSRFProtect
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -15,19 +29,50 @@ from config import Config
 from models import db, User
 
 
+# Create Flask application
 app = Flask(__name__)
 app.config.from_object(Config)
 
+# Connect database
 db.init_app(app)
 
+# Enable CSRF protection
+csrf = CSRFProtect(app)
 
+# Initialize login manager
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+
+
+# Load logged-in user
+@login_manager.user_loader
+def load_user(user_id):
+
+    try:
+        user = db.session.get(User, int(user_id))
+
+        if user and user.status == "active":
+            return user
+
+        return None
+
+    except (ValueError, TypeError):
+        return None
+
+
+# Homepage
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+# Registration
 @app.route("/register", methods=["GET", "POST"])
 def register():
+
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
 
     if request.method == "POST":
 
@@ -35,9 +80,17 @@ def register():
         email = request.form.get("email", "").strip().lower()
         phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
-        confirm_password = request.form.get("confirm_password", "")
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
 
-        if not all([name, email, phone, password, confirm_password]):
+        if not all([
+            name,
+            email,
+            phone,
+            password,
+            confirm_password
+        ]):
             flash("All fields are required.", "error")
             return redirect(url_for("register"))
 
@@ -50,7 +103,10 @@ def register():
             return redirect(url_for("register"))
 
         if len(password) < 8:
-            flash("Password must contain at least 8 characters.", "error")
+            flash(
+                "Password must contain at least 8 characters.",
+                "error"
+            )
             return redirect(url_for("register"))
 
         if password != confirm_password:
@@ -83,15 +139,122 @@ def register():
             flash("Email already registered.", "error")
             return redirect(url_for("register"))
 
-        flash("Registration successful!", "success")
-        return redirect(url_for("register"))
+        flash(
+            "Registration successful! Please login.",
+            "success"
+        )
+
+        return redirect(url_for("login"))
 
     return render_template("register.html")
 
 
+# Login
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if current_user.is_authenticated:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        user = db.session.scalar(
+            select(User).where(User.email == email)
+        )
+
+        if (
+            user is None
+            or user.status != "active"
+            or not check_password_hash(
+                user.password_hash,
+                password
+            )
+        ):
+            flash("Invalid email or password.", "error")
+            return redirect(url_for("login"))
+
+        login_user(user)
+
+        flash("Login successful!", "success")
+
+        return redirect(url_for("dashboard"))
+
+    return render_template("login.html")
+
+
+# Dashboard based on role
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    if current_user.role == "admin":
+        return redirect(url_for("admin_dashboard"))
+
+    elif current_user.role == "manager":
+        return redirect(url_for("manager_dashboard"))
+
+    elif current_user.role == "resident":
+        return render_template(
+            "dashboard.html",
+            user=current_user
+        )
+
+    return "Invalid user role", 403
+
+
+# Admin dashboard
+@app.route("/admin/dashboard")
+@login_required
+def admin_dashboard():
+
+    if current_user.role != "admin":
+        return "Access Denied", 403
+
+    return render_template(
+        "admin_dashboard.html",
+        user=current_user
+    )
+
+
+# Manager dashboard
+@app.route("/manager/dashboard")
+@login_required
+def manager_dashboard():
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    return render_template(
+        "manager_dashboard.html",
+        user=current_user
+    )
+
+
+# Logout
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+
+    logout_user()
+
+    flash("Logged out successfully.", "success")
+
+    return redirect(url_for("login"))
+
+
+# Create database tables
 with app.app_context():
     db.create_all()
 
 
+# Start Flask application
 if __name__ == "__main__":
     app.run(debug=True)

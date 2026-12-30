@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Resident Dashboard - Smart Nest</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .navbar {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #1e3a8a;
+        }
+
+        .card p {
+            color: #666;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b91c1c;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <h2>🏠 Smart Nest</h2>
+
+        <form method="POST"
+              action="{{ url_for('logout') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="container">
+
+        <div class="welcome">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <h1>Welcome, {{ user.name }}! 👋</h1>
+
+            <p>
+                <strong>Email:</strong>
+                {{ user.email }}
+            </p>
+
+            <p>
+                <strong>Role:</strong>
+                {{ user.role }}
+            </p>
+
+            <p>
+                <strong>Account Status:</strong>
+                {{ user.status }}
+            </p>
+
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>🏘️ PG Properties</h3>
+                <p>View available PG accommodation</p>
+                <p>Coming Soon</p>
+            </div>
+
+            <div class="card">
+                <h3>🛏️ Room Booking</h3>
+                <p>Book available rooms</p>
+                <p>Coming Soon</p>
+            </div>
+
+            <div class="card">
+                <h3>💳 Payments</h3>
+                <p>View rent and payment history</p>
+                <p>Coming Soon</p>
+            </div>
+
+            <div class="card">
+                <h3>🛠️ Complaints</h3>
+                <p>Submit maintenance complaints</p>
+                <p>Coming Soon</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

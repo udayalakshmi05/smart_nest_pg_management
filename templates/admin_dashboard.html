@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Smart Nest</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .navbar {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #1e3a8a;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>🏠 Smart Nest Admin</h2>
+
+    <form method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<div class="container">
+
+    <h1>Welcome, {{ user.name }}!</h1>
+    <p>Role: Administrator</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>👥 Manage Users</h3>
+            <p>Coming Soon</p>
+        </div>
+
+        <div class="card">
+            <h3>🏠 Manage PGs</h3>
+            <p>Coming Soon</p>
+        </div>
+
+        <div class="card">
+            <h3>👨‍💼 Manage Managers</h3>
+            <p>Coming Soon</p>
+        </div>
+
+        <div class="card">
+            <h3>📊 Reports</h3>
+            <p>Coming Soon</p>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
