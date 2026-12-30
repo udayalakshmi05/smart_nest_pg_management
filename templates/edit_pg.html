@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit PG - Smart Nest</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            color: red;
+            text-align: center;
+        }
+
+        .success {
+            color: green;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>✏️ Edit PG Property</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message {{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="name">PG Name</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               value="{{ pg.name }}"
+               maxlength="150"
+               required>
+
+        <label for="address">Address</label>
+
+        <textarea id="address"
+                  name="address"
+                  maxlength="255"
+                  required>{{ pg.address }}</textarea>
+
+        <label for="facilities">Facilities</label>
+
+        <textarea id="facilities"
+                  name="facilities">{{ pg.facilities or '' }}</textarea>
+
+        <label for="rules">PG Rules</label>
+
+        <textarea id="rules"
+                  name="rules">{{ pg.rules or '' }}</textarea>
+
+        <label for="contact_info">Contact Information</label>
+
+        <input type="text"
+               id="contact_info"
+               name="contact_info"
+               value="{{ pg.contact_info or '' }}"
+               maxlength="100">
+
+        <button type="submit">
+            Update PG
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('view_pgs') }}">
+        Back to PG List
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -33,3 +33,54 @@ class User(UserMixin, db.Model):
         nullable=False,
         default="active"
     )
+
+
+class PGProperty(db.Model):
+
+    __tablename__ = "pg_properties"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+    manager_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    name = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    address = db.Column(
+        db.String(255),
+        nullable=False
+    )
+
+    facilities = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    rules = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    contact_info = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="active"
+    )
+
+    manager = db.relationship(
+        "User",
+        backref="pg_properties"
+    )

@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from config import Config
-from models import db, User
+from models import db, User, PGProperty
 
 
 # Create Flask application
@@ -361,6 +361,115 @@ def create_manager():
         return redirect(url_for("manage_users"))
 
     return render_template("create_manager.html")
+
+# Add PG Property
+@app.route("/manager/add-pg", methods=["GET", "POST"])
+@login_required
+def add_pg():
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    if request.method == "POST":
+
+        name = request.form.get("name", "").strip()
+        address = request.form.get("address", "").strip()
+        facilities = request.form.get("facilities", "").strip()
+        rules = request.form.get("rules", "").strip()
+        contact_info = request.form.get("contact_info", "").strip()
+
+        if not name or not address:
+            flash("PG name and address are required.", "error")
+            return redirect(url_for("add_pg"))
+
+        if len(name) > 150 or len(address) > 255 or len(contact_info) > 100:
+            flash("One or more fields are too long.", "error")
+            return redirect(url_for("add_pg"))
+
+        pg = PGProperty(
+            manager_id=current_user.id,
+            name=name,
+            address=address,
+            facilities=facilities,
+            rules=rules,
+            contact_info=contact_info,
+            status="active"
+        )
+
+        db.session.add(pg)
+        db.session.commit()
+
+        flash("PG added successfully!", "success")
+
+        return redirect(url_for("view_pgs"))
+
+    return render_template("add_pg.html")
+
+# View PG Properties
+@app.route("/manager/pgs")
+@login_required
+def view_pgs():
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    pgs = db.session.scalars(
+        select(PGProperty).where(
+            PGProperty.manager_id == current_user.id
+        )
+    ).all()
+
+    return render_template(
+        "view_pgs.html",
+        pgs=pgs
+    )
+
+# Edit PG Property
+@app.route("/manager/edit-pg/<int:pg_id>", methods=["GET", "POST"])
+@login_required
+def edit_pg(pg_id):
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    pg = db.session.get(PGProperty, pg_id)
+
+    if pg is None:
+        return "PG Not Found", 404
+
+    if pg.manager_id != current_user.id:
+        return "Access Denied", 403
+
+    if request.method == "POST":
+
+        name = request.form.get("name", "").strip()
+        address = request.form.get("address", "").strip()
+        contact_info = request.form.get("contact_info", "").strip()
+
+        if not name or not address:
+            flash("Name and address are required.", "error")
+            return redirect(url_for("edit_pg", pg_id=pg_id))
+
+        if len(name) > 150 or len(address) > 255 or len(contact_info) > 100:
+            flash("One or more fields are too long.", "error")
+            return redirect(url_for("edit_pg", pg_id=pg_id))
+
+        pg.name = name
+        pg.address = address
+        pg.facilities = request.form.get("facilities", "").strip()
+        pg.rules = request.form.get("rules", "").strip()
+        pg.contact_info = contact_info
+
+        db.session.commit()
+
+        flash("PG updated successfully!", "success")
+
+        return redirect(url_for("view_pgs"))
+
+    return render_template(
+        "edit_pg.html",
+        pg=pg
+    )
 
 # Create database tables
 with app.app_context():
