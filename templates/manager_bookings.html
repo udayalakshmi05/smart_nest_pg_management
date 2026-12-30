@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Bookings - Smart Nest</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 25px;
+        }
+
+        .booking {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .approve {
+            background: green;
+        }
+
+        .reject {
+            background: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Smart Nest - Manage Bookings</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+{% for booking in bookings %}
+
+<div class="booking">
+
+    <h3>Booking #{{ booking.id }}</h3>
+
+    <p>Resident: {{ booking.resident.user.name }}</p>
+
+    <p>Email: {{ booking.resident.user.email }}</p>
+
+    <p>PG: {{ booking.room.pg.name }}</p>
+
+    <p>Room: {{ booking.room.room_number }}</p>
+
+    <p>Rent: ₹{{ booking.room.rent }}</p>
+
+    <p>Status: {{ booking.status }}</p>
+
+    {% if booking.status == "pending" %}
+
+    <form method="POST"
+          action="{{ url_for('booking.update_booking',
+          booking_id=booking.id, action='approve') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button class="approve">Approve</button>
+
+    </form>
+
+    <br>
+
+    <form method="POST"
+          action="{{ url_for('booking.update_booking',
+          booking_id=booking.id, action='reject') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button class="reject">Reject</button>
+
+    </form>
+
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<p>No booking requests found.</p>
+
+{% endfor %}
+
+<a href="{{ url_for('manager_dashboard') }}">
+    Back to Dashboard
+</a>
+
+</body>
+</html>

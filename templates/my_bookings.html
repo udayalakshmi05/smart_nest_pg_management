@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bookings - Smart Nest</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 25px;
+        }
+
+        .booking {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Smart Nest - My Bookings</h1>
+
+{% for booking in bookings %}
+
+<div class="booking">
+
+    <h3>Booking #{{ booking.id }}</h3>
+
+    <p>PG Name: {{ booking.room.pg.name }}</p>
+
+    <p>Address: {{ booking.room.pg.address }}</p>
+
+    <p>Room Number: {{ booking.room.room_number }}</p>
+
+    <p>Monthly Rent: ₹{{ booking.room.rent }}</p>
+
+    <p>Booking Date: {{ booking.booking_date }}</p>
+
+    <p>Status: <strong>{{ booking.status }}</strong></p>
+
+    {% if booking.status == "approved" %}
+        <p>Move-in Date: {{ booking.resident.move_in }}</p>
+    {% endif %}
+
+</div>
+
+{% else %}
+
+<p>You have not submitted any booking requests.</p>
+
+{% endfor %}
+
+<a href="{{ url_for('booking.available_rooms') }}">
+    Browse Available Rooms
+</a>
+
+</body>
+</html>

@@ -27,8 +27,15 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from config import Config
-from models import db, User, PGProperty, Room
-
+from models import (
+    db,
+    User,
+    PGProperty,
+    Room,
+    Resident,
+    Booking,
+    Payment
+)
 
 # Create Flask application
 app = Flask(__name__)
@@ -655,6 +662,13 @@ def edit_room(room_id):
         "edit_room.html",
         room=room
     )
+# Register Booking Blueprint
+from modules.booking.booking import booking_bp
+
+app.register_blueprint(booking_bp)
+from modules.booking.payment.payment import payment_bp
+
+app.register_blueprint(payment_bp)
 # Create database tables
 with app.app_context():
     db.create_all()

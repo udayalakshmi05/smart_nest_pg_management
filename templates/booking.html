@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Rooms - Smart Nest</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .room {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .message {
+            color: green;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Smart Nest - Available Rooms</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% for room in rooms %}
+
+        <div class="room">
+
+            <h2>{{ room.pg.name }}</h2>
+
+            <p>Address: {{ room.pg.address }}</p>
+
+            <p>Room Number: {{ room.room_number }}</p>
+
+            <p>Capacity: {{ room.capacity }}</p>
+
+            <p>Monthly Rent: ₹{{ room.rent }}</p>
+
+            <form method="POST"
+                  action="{{ url_for('booking.request_booking', room_id=room.id) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit">
+                    Request Booking
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <p>No rooms available currently.</p>
+
+    {% endfor %}
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</body>
+</html>

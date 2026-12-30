@@ -128,3 +128,106 @@ class Room(db.Model):
         "PGProperty",
         backref="rooms"
     )
+    # Resident Model
+class Resident(db.Model):
+
+    __tablename__ = "residents"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        unique=True,
+        nullable=False
+    )
+
+    room_id = db.Column(
+        db.Integer,
+        db.ForeignKey("rooms.id"),
+        nullable=True
+    )
+
+    move_in = db.Column(db.Date, nullable=True)
+
+    move_out = db.Column(db.Date, nullable=True)
+
+    user = db.relationship("User", backref="resident")
+
+    room = db.relationship("Room", backref="residents")
+
+
+# Booking Model
+class Booking(db.Model):
+
+    __tablename__ = "bookings"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    resident_id = db.Column(
+        db.Integer,
+        db.ForeignKey("residents.id"),
+        nullable=False
+    )
+
+    room_id = db.Column(
+        db.Integer,
+        db.ForeignKey("rooms.id"),
+        nullable=False
+    )
+
+    booking_date = db.Column(
+        db.Date,
+        nullable=False,
+        default=db.func.current_date()
+    )
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="pending"
+    )
+
+    resident = db.relationship("Resident", backref="bookings")
+
+    room = db.relationship("Room", backref="bookings")
+class Payment(db.Model):
+
+    __tablename__ = "payments"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    resident_id = db.Column(
+        db.Integer,
+        db.ForeignKey("residents.id"),
+        nullable=False
+    )
+
+    amount = db.Column(
+        db.Numeric(10, 2),
+        nullable=False
+    )
+
+    payment_date = db.Column(
+        db.Date,
+        nullable=True
+    )
+
+    month = db.Column(
+        db.String(20),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(20),
+        default="pending",
+        nullable=False
+    )
+
+    resident = db.relationship(
+        "Resident",
+        backref="payments"
+    )
