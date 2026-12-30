@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Room - Smart Nest</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            color: #dc2626;
+            text-align: center;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>✏️ Edit Room</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message {{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          action="{{ url_for('edit_room', room_id=room.id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="room_number">Room Number</label>
+
+        <input type="text"
+               id="room_number"
+               name="room_number"
+               value="{{ room.room_number }}"
+               maxlength="20"
+               required>
+
+        <label for="capacity">Room Capacity</label>
+
+        <input type="number"
+               id="capacity"
+               name="capacity"
+               value="{{ room.capacity }}"
+               min="1"
+               required>
+
+        <label for="rent">Monthly Rent</label>
+
+        <input type="number"
+               id="rent"
+               name="rent"
+               value="{{ room.rent }}"
+               min="0.01"
+               step="0.01"
+               required>
+
+        <label for="status">Room Status</label>
+
+        <select id="status" name="status">
+
+            <option value="active"
+                {% if room.status == 'active' %}selected{% endif %}>
+                Active
+            </option>
+
+            <option value="inactive"
+                {% if room.status == 'inactive' %}selected{% endif %}>
+                Inactive
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Update Room
+        </button>
+
+    </form>
+
+    <a class="back"
+       href="{{ url_for('view_rooms') }}">
+        Back to Room List
+    </a>
+
+</div>
+
+</body>
+</html>

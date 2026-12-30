@@ -21,6 +21,7 @@ from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
+from decimal import Decimal, InvalidOperation
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -471,6 +472,189 @@ def edit_pg(pg_id):
         pg=pg
     )
 
+# Add Room
+@app.route("/manager/add-room", methods=["GET", "POST"])
+@login_required
+def add_room():
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    pgs = db.session.scalars(
+        select(PGProperty).where(
+            PGProperty.manager_id == current_user.id
+        )
+    ).all()
+
+    if request.method == "POST":
+
+        pg_id = request.form.get("pg_id", type=int)
+        room_number = request.form.get("room_number", "").strip()
+        capacity_text = request.form.get("capacity", "").strip()
+        rent_text = request.form.get("rent", "").strip()
+
+        if not pg_id or not room_number:
+            flash("All fields are required.", "error")
+            return redirect(url_for("add_room"))
+
+        if len(room_number) > 20:
+            flash("Room number is too long.", "error")
+            return redirect(url_for("add_room"))
+
+        try:
+            capacity = int(capacity_text)
+            rent = Decimal(rent_text)
+
+        except (ValueError, InvalidOperation):
+            flash("Enter valid capacity and rent.", "error")
+            return redirect(url_for("add_room"))
+
+        if capacity <= 0 or not rent.is_finite() or rent <= 0:
+            flash("Capacity and rent must be positive.", "error")
+            return redirect(url_for("add_room"))
+
+        if rent > Decimal("99999999.99"):
+            flash("Rent exceeds the allowed amount.", "error")
+            return redirect(url_for("add_room"))
+
+        pg = db.session.get(PGProperty, pg_id)
+
+        if pg is None or pg.manager_id != current_user.id:
+            return "Access Denied", 403
+
+        existing_room = db.session.scalar(
+            select(Room).where(
+                Room.pg_id == pg_id,
+                Room.room_number == room_number
+            )
+        )
+
+        if existing_room:
+            flash("Room number already exists in this PG.", "error")
+            return redirect(url_for("add_room"))
+
+        room = Room(
+            pg_id=pg_id,
+            room_number=room_number,
+            capacity=capacity,
+            rent=rent,
+            status="active"
+        )
+
+        try:
+            db.session.add(room)
+            db.session.commit()
+
+        except IntegrityError:
+            db.session.rollback()
+            flash("Room number already exists in this PG.", "error")
+            return redirect(url_for("add_room"))
+
+        flash("Room added successfully!", "success")
+
+        return redirect(url_for("view_rooms"))
+
+    return render_template("add_room.html", pgs=pgs)
+
+# View Rooms
+@app.route("/manager/rooms")
+@login_required
+def view_rooms():
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    rooms = db.session.scalars(
+        select(Room)
+        .join(PGProperty, Room.pg_id == PGProperty.id)
+        .where(PGProperty.manager_id == current_user.id)
+        .order_by(PGProperty.name, Room.room_number)
+    ).all()
+
+    return render_template(
+        "view_rooms.html",
+        rooms=rooms
+    )
+# Edit Room
+@app.route("/manager/edit-room/<int:room_id>", methods=["GET", "POST"])
+@login_required
+def edit_room(room_id):
+
+    if current_user.role != "manager":
+        return "Access Denied", 403
+
+    room = db.session.get(Room, room_id)
+
+    if room is None:
+        return "Room Not Found", 404
+
+    if room.pg.manager_id != current_user.id:
+        return "Access Denied", 403
+
+    if request.method == "POST":
+
+        room_number = request.form.get("room_number", "").strip()
+        capacity_text = request.form.get("capacity", "").strip()
+        rent_text = request.form.get("rent", "").strip()
+        status = request.form.get("status", "").strip()
+
+        if not room_number or len(room_number) > 20:
+            flash("Enter a valid room number.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        try:
+            capacity = int(capacity_text)
+            rent = Decimal(rent_text)
+
+        except (ValueError, InvalidOperation):
+            flash("Enter valid capacity and rent.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        if capacity <= 0 or not rent.is_finite() or rent <= 0:
+            flash("Capacity and rent must be positive.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        if rent > Decimal("99999999.99"):
+            flash("Rent exceeds the allowed amount.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        if status not in ["active", "inactive"]:
+            flash("Invalid room status.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        duplicate = db.session.scalar(
+            select(Room).where(
+                Room.pg_id == room.pg_id,
+                Room.room_number == room_number,
+                Room.id != room.id
+            )
+        )
+
+        if duplicate:
+            flash("Room number already exists.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        room.room_number = room_number
+        room.capacity = capacity
+        room.rent = rent
+        room.status = status
+
+        try:
+            db.session.commit()
+
+        except IntegrityError:
+            db.session.rollback()
+            flash("Room number already exists.", "error")
+            return redirect(url_for("edit_room", room_id=room_id))
+
+        flash("Room updated successfully!", "success")
+
+        return redirect(url_for("view_rooms"))
+
+    return render_template(
+        "edit_room.html",
+        room=room
+    )
 # Create database tables
 with app.app_context():
     db.create_all()
