@@ -17,6 +17,7 @@ from flask_login import (
 
 from flask_wtf.csrf import CSRFProtect
 
+
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
@@ -39,7 +40,13 @@ from models import (
 
 # Create Flask application
 app = Flask(__name__)
+
+# Load configuration
 app.config.from_object(Config)
+
+# Set secret key if not configured
+if not app.config.get("SECRET_KEY"):
+    app.config["SECRET_KEY"] = "smart_nest_demo_secret_key"
 
 # Connect database
 db.init_app(app)

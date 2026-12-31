@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Confirm Payment</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            width: 350px;
+            margin: auto;
+            border-radius: 10px;
+        }
+
+        button {
+            background: #263b59;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>Payment Confirmation</h2>
+
+    <p>Payment ID: {{ payment.id }}</p>
+
+    <p>Month: {{ payment.month }}</p>
+
+    <p>Amount: ₹{{ payment.amount }}</p>
+
+    <p>Status: {{ payment.status }}</p>
+
+    {% if payment.status == "pending" %}
+
+   <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">
+            Simulate Successful Payment
+        </button>
+    </form>
+
+    {% else %}
+
+    <p>Payment already processed.</p>
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="{{ url_for('payment.my_payments') }}">
+        View Payment History
+    </a>
+
+</div>
+
+</body>
+</html>
